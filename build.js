@@ -44,6 +44,14 @@ const SCHEMA = {
   ],
 };
 
+const REELS = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'reels.json'), 'utf8'));
+const PLAY = '<span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
+const esc = t => t.replace(/&/g, '&amp;');
+const reelCards = list => list.map(r => `<a class="work-item" data-cat="${r.cat}" href="https://www.instagram.com/reel/${r.id}/" target="_blank" rel="noopener">
+  <span class="reel-img"><img src="/images/work/${r.img}.webp" width="540" height="960" loading="lazy" alt="${esc(r.name)}, ${esc(r.place)}: reel cover">${PLAY}</span>
+  <span class="cap"><strong>${esc(r.name)}</strong><small>${esc(r.place)}</small>${esc(r.text)}</span>
+</a>`).join('\n');
+
 function header(active) {
   const links = NAV.map(([key, href, label]) =>
     `<li><a href="${href}"${key === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
@@ -134,7 +142,7 @@ ${schema}${extraSchema}
 <body>
 ${header(meta.nav)}
 <main id="main">
-${body.replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
+${body.replace('{{REELS_HOME}}', () => reelCards(REELS.filter(r => r.home))).replace('{{REELS_ALL}}', () => reelCards(REELS)).replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
 </main>
 ${FOOTER}
 </body>
