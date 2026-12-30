@@ -58,3 +58,51 @@ if (search) {
     }));
   });
 }
+
+const booking = document.getElementById('booking');
+if (booking) {
+  const date = booking.elements.date, phone = booking.elements.phone, error = document.getElementById('b-error');
+  const button = booking.querySelector('button[type=submit]');
+  // Kal se aage ki date hi chun sakte hain (India time).
+  const india = days => new Date(Date.now() + 5.5 * 3600e3 + days * 864e5).toISOString().slice(0, 10);
+  date.min = india(1);
+  date.max = india(180);
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const id = 'TDV-' + india(0).slice(2).replace(/-/g, '') + '-' + [...crypto.getRandomValues(new Uint8Array(5))].map(n => letters[n % 32]).join('');
+  const waLink = () => booking.dataset.wa + '?text=' + encodeURIComponent('Hi The Delhi Vibes! I want to book a shoot.\nBooking ID: ' + id + '\n' +
+    [...booking.querySelectorAll('[data-label]')].filter(f => f.value.trim()).map(f => f.dataset.label + ': ' + f.value.trim()).join('\n'));
+  phone.addEventListener('input', () => phone.setCustomValidity(''));
+  button.addEventListener('click', () => {
+    const digits = phone.value.replace(/\D/g, '');
+    phone.setCustomValidity(!phone.value || (digits.length >= 10 && digits.length <= 13) ? '' : 'Please enter a valid phone number.');
+  });
+  booking.addEventListener('submit', async e => {
+    e.preventDefault();
+    error.hidden = true;
+    if (!booking.dataset.endpoint) { window.open(waLink(), '_blank'); return; }
+    const data = Object.fromEntries(new FormData(booking));
+    data.id = id;
+    data.agree = booking.elements.agree.checked;
+    button.disabled = true;
+    button.textContent = 'Sending...';
+    try {
+      // text/plain: Apps Script CORS preflight ka jawab nahi deta
+      const res = await fetch(booking.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: AbortSignal.timeout(40000) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error);
+      document.getElementById('b-id').textContent = id;
+      document.getElementById('b-wa').href = waLink();
+      booking.hidden = true;
+      const done = document.getElementById('booked');
+      done.hidden = false;
+      done.focus();
+    } catch (err) {
+      const a = document.createElement('a');
+      a.href = waLink(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'send it on WhatsApp';
+      error.replaceChildren('We could not confirm your request. Please try again, or ', a, '.');
+      error.hidden = false;
+    }
+    button.disabled = false;
+    button.textContent = 'Send booking request';
+  });
+}

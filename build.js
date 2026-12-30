@@ -44,6 +44,16 @@ const SCHEMA = {
   ],
 };
 
+// Google Sheet (Apps Script) aur Razorpay ke link src/config.json mein aate hain. Khaali ho to booking WhatsApp se jaati hai.
+const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'config.json'), 'utf8'));
+for (const k of ['bookingUrl', 'adminUrl']) {
+  if (CONFIG[k] && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CONFIG[k])) throw new Error(k + ' should end with /exec');
+}
+const ADMIN = CONFIG.adminUrl ? `<p>Sign in with the Google account that owns the booking sheet.</p><p><a class="btn btn-maroon" href="${CONFIG.adminUrl}" rel="noopener">Open admin panel</a></p>` : '<p>The admin panel is not connected yet.</p>';
+if (CONFIG.paymentUrl && !/^https:\/\/(pages\.razorpay\.com|rzp\.io|razorpay\.me)\/[\w@/.-]+$/.test(CONFIG.paymentUrl)) throw new Error('paymentUrl should be a Razorpay link');
+const BOOKING_NOTE = CONFIG.bookingUrl ? 'We use these details only for your booking.' : 'This opens WhatsApp with your details ready. Just press send.';
+const PAYMENT = CONFIG.paymentUrl ? `<div class="note-box"><p><strong>Already confirmed with us?</strong> Pay safely on Razorpay and enter your booking ID there.</p><p><a class="btn btn-maroon" href="${CONFIG.paymentUrl}" target="_blank" rel="noopener">Pay online</a></p></div>` : '';
+
 const REELS = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'reels.json'), 'utf8'));
 const PLAY = '<span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
 const esc = t => t.replace(/&/g, '&amp;');
@@ -105,8 +115,8 @@ function header(active) {
       <img class="logo-mark" src="/images/logo-small.png" width="56" height="56" alt="">
       <span class="logo-text">The Delhi <span>Vibes</span></span>
     </a>
-    <nav class="main-nav" id="main-nav" aria-label="Main"><ul>${links}</ul></nav>
-    <a class="btn btn-gold nav-cta" href="${WA}">WhatsApp Us</a>
+    <nav class="main-nav" id="main-nav" aria-label="Main"><ul>${links}<li class="nav-book"><a href="/book">Book a Shoot</a></li></ul></nav>
+    <a class="btn btn-gold nav-cta" href="/book">Book a Shoot</a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -128,7 +138,7 @@ const FOOTER = `<footer class="site-footer">
       </div>
       <div>
         <h4>Pages</h4>
-        <ul><li><a href="/services">Services</a></li><li><a href="/our-work">Our Work</a></li><li><a href="/explore-delhi/">Explore Delhi</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul>
+        <ul><li><a href="/services">Services</a></li><li><a href="/our-work">Our Work</a></li><li><a href="/book">Book a Shoot</a></li><li><a href="/explore-delhi/">Explore Delhi</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul>
       </div>
       <div>
         <h4>Contact</h4>
@@ -149,7 +159,7 @@ const FOOTER = `<footer class="site-footer">
 <dialog class="reel-box" id="reel-box" aria-label="Reel player">
   <div class="reel-top"><strong id="reel-name"></strong><button type="button" id="reel-close" aria-label="Close">&times;</button></div>
   <div class="reel-frame" id="reel-frame"></div>
-  <div class="reel-actions"><a class="btn btn-outline-light" id="reel-ig" target="_blank" rel="noopener">${ICON_IG} Instagram</a><a class="btn btn-gold" href="${WA}">${ICON_WA} Book a shoot</a></div>
+  <div class="reel-actions"><a class="btn btn-outline-light" id="reel-ig" target="_blank" rel="noopener">${ICON_IG} Instagram</a><a class="btn btn-gold" href="/book">Book a shoot</a></div>
 </dialog>
 <script src="/js/main.js"></script>`;
 
@@ -188,7 +198,7 @@ ${schema}${extraSchema}
 <body>
 ${header(meta.nav)}
 <main id="main">
-${body.replace('{{REELS_HOME}}', () => reelCards(REELS.filter(r => r.home))).replace('{{REELS_ALL}}', () => reelCards(REELS)).replace('{{GUIDES}}', () => guideCards(GUIDES)).replace('{{PLACES}}', () => PLACES).replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
+${body.replace('{{REELS_HOME}}', () => reelCards(REELS.filter(r => r.home))).replace('{{REELS_ALL}}', () => reelCards(REELS)).replace('{{BOOKING_URL}}', CONFIG.bookingUrl).replace('{{BOOKING_NOTE}}', BOOKING_NOTE).replace('{{ADMIN}}', () => ADMIN).replace('{{PAYMENT}}', () => PAYMENT).replace('{{GUIDES}}', () => guideCards(GUIDES)).replace('{{PLACES}}', () => PLACES).replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
 </main>
 ${FOOTER}
 </body>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base target="_blank">
+<style>
+:root { --maroon: #4A1420; --mid: #6B1E2B; --gold: #D9AE52; --cream: #FAF6EC; --line: #E6DCC6; --ink: #2A1418; --muted: #6E5A5D; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.5 "Work Sans", system-ui, sans-serif; }
+header { background: var(--maroon); color: var(--cream); padding: 18px 16px; }
+header div, main { max-width: 1000px; margin: 0 auto; }
+header div { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+h1 { font: 700 1.4rem Georgia, serif; margin: 0; }
+main { padding: 16px; }
+button, select, input, textarea { font: inherit; }
+button, .btn { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--gold); background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.gold { background: var(--gold); font-weight: 600; }
+button[aria-pressed=true] { background: var(--mid); color: var(--cream); border-color: var(--mid); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+input, select, textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #CDBFA5; border-radius: 10px; background: #fff; color: var(--ink); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 14px; }
+.card.New { border-left: 5px solid var(--gold); }
+.top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.top strong { font: 700 1.15rem Georgia, serif; }
+.muted { color: var(--muted); font-size: .9rem; }
+.card p { margin: 6px 0; overflow-wrap: anywhere; }
+.when { font-weight: 600; color: var(--mid); }
+.edit { display: grid; gap: 10px; margin-top: 12px; }
+.edit label { font-size: .85rem; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+@media (min-width: 700px) { .edit { grid-template-columns: 1fr 1fr 1fr; } .wide { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header><div><h1>Bookings</h1><button id="refresh" type="button">Refresh</button></div></header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <input id="q" type="search" placeholder="Search name, phone, area or booking ID" aria-label="Search bookings">
+  <p class="muted" id="info" role="status">Loading...</p>
+  <div id="list"></div>
+</main>
+<script>
+const STATUS = ['New', 'Confirmed', 'Done', 'Cancelled'], PAY = ['Not paid', 'Advance paid', 'Fully paid', 'Refunded'];
+let rows = [], tab = 'All';
+const $ = id => document.getElementById(id);
+// Booking ka text visitor likhta hai, isliye hamesha textContent, kabhi innerHTML nahi.
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const call = (fn, ...args) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...args));
+
+function field(label, input, cls) { const l = el('label', cls, label); l.append(input); return l; }
+function pick(items, value) { const s = el('select'); items.forEach(i => s.append(new Option(i, i, false, i === value))); return s; }
+
+function card(r) {
+  const [id, received, name, phone, business, type, service, address, date, time, message, status, payment, amount, notes] = r;
+  const c = el('article', 'card ' + status);
+  const top = el('div', 'top'); top.append(el('strong', '', business), el('span', 'muted', id)); c.append(top);
+  c.append(el('p', 'when', date + ', ' + time), el('p', '', service + ' (' + type + ')'), el('p', '', name + ', ' + phone), el('p', '', address));
+  if (message) c.append(el('p', 'muted', message));
+  c.append(el('p', 'muted', 'Received: ' + received));
+  const st = pick(STATUS, status), pay = pick(PAY, payment), amt = el('input'), note = el('textarea');
+  amt.inputMode = 'decimal'; amt.value = amount.replace(/[^\d.]/g, ''); note.value = notes; note.maxLength = 500;
+  const edit = el('div', 'edit');
+  edit.append(field('Status', st), field('Payment', pay), field('Amount (Rs)', amt), field('Notes (only you see this)', note, 'wide'));
+  const save = el('button', 'gold', 'Save'), said = el('span', 'muted'), wa = el('a', 'btn', 'WhatsApp'), tel = el('a', 'btn', 'Call');
+  save.type = 'button';
+  const digits = phone.replace(/\D/g, '').replace(/^0(?=\d{10}$)/, '');
+  wa.href = 'https://wa.me/' + (digits.length === 10 ? '91' + digits : digits) + '?text=' + encodeURIComponent('Hi ' + name + ', this is The Delhi Vibes about your booking ' + id + '.');
+  tel.href = 'tel:' + phone;
+  save.onclick = async () => {
+    save.disabled = true; said.textContent = 'Saving...';
+    try {
+      await call('adminUpdate', id, st.value, pay.value, amt.value, note.value);
+      r[11] = st.value; r[12] = pay.value; r[13] = amt.value; r[14] = note.value;
+      c.className = 'card ' + st.value; said.textContent = 'Saved'; tabs();
+    } catch (e) { said.textContent = 'Not saved: ' + e.message; }
+    save.disabled = false;
+  };
+  const row = el('div', 'row'); row.append(save, wa, tel, said); said.setAttribute('role', 'status');
+  c.append(edit, row);
+  return c;
+}
+function tabs() {
+  $('tabs').replaceChildren(...['All', ...STATUS].map(t => {
+    const b = el('button', '', t + ' (' + (t === 'All' ? rows.length : rows.filter(r => r[11] === t).length) + ')');
+    b.type = 'button'; b.setAttribute('aria-pressed', t === tab); b.onclick = () => { tab = t; draw(); }; return b;
+  }));
+}
+function draw() {
+  tabs();
+  const q = $('q').value.trim().toLowerCase();
+  const show = rows.filter(r => (tab === 'All' || r[11] === tab) && (!q || r.join(' ').toLowerCase().includes(q)));
+  $('list').replaceChildren(...show.slice(0, 100).map(card));
+  $('info').textContent = !show.length ? 'No bookings here.' : show.length > 100 ? 'Showing the latest 100 of ' + show.length + '. Use search for older ones.' : '';
+}
+async function load() {
+  $('info').textContent = 'Loading...'; $('refresh').disabled = true;
+  try { rows = await call('adminList'); draw(); } catch (e) { $('info').textContent = 'Could not load bookings: ' + e.message; }
+  $('refresh').disabled = false;
+}
+$('refresh').onclick = load; $('q').oninput = draw; load();
+</script>
+</body>
+</html>

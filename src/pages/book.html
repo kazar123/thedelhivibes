@@ -1,0 +1,52 @@
+<!-- {"title": "Book a Shoot | The Delhi Vibes", "description": "Book a reel shoot for your cafe, restaurant or store in Delhi. Pick a date, tell us about your place and we will confirm on WhatsApp.", "path": "/book", "nav": "book"} -->
+<section class="page-hero">
+  <div class="wrap">
+    <span class="eyebrow">Book a shoot</span>
+    <h1>Pick a date for your reel</h1>
+    <p>Tell us about your place and when you want us there. We will check the date and confirm with you on WhatsApp.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap two-col wide-left">
+    <div>
+      <form class="form" id="booking" data-wa="{{WA}}" data-endpoint="{{BOOKING_URL}}">
+        <div class="field"><label for="b-name">Your name</label><input id="b-name" name="name" data-label="Name" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label for="b-phone">Phone / WhatsApp</label><input id="b-phone" name="phone" data-label="Phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="18" required></div>
+        <div class="field"><label for="b-biz">Business name</label><input id="b-biz" name="business" data-label="Business" autocomplete="organization" maxlength="100" required></div>
+        <div class="field"><label for="b-type">Type of business</label>
+          <select id="b-type" name="type" data-label="Type"><option>Cafe</option><option>Restaurant</option><option>Boutique</option><option>Salon</option><option>Home Decor</option><option>Other</option></select></div>
+        <div class="field"><label for="b-service">What do you need?</label>
+          <select id="b-service" name="service" data-label="Service"><option>Reel shoot and editing</option><option>Reel posted on our page</option><option>Story feature</option><option>Brand promotion</option><option>Social media management</option><option>Not sure yet</option></select></div>
+        <div class="field"><label for="b-address">Shoot address</label><input id="b-address" name="address" data-label="Address" placeholder="Shop, street and area" autocomplete="street-address" maxlength="250" required></div>
+        <div class="field"><label for="b-date">Preferred date</label><input id="b-date" name="date" data-label="Date" type="date" required></div>
+        <div class="field"><label for="b-time">Preferred time</label>
+          <select id="b-time" name="time" data-label="Time"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Any time</option></select></div>
+        <div class="field"><label for="b-msg">Anything else? (optional)</label><textarea id="b-msg" name="message" data-label="Message" maxlength="1000"></textarea></div>
+        <div class="trap" aria-hidden="true"><label for="b-website">Leave this empty</label><input id="b-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="check"><input type="checkbox" name="agree" required><span>I agree to the <a href="/terms">Terms &amp; Conditions</a>, including the travel charge.</span></label>
+        <p class="form-error" id="b-error" role="alert" hidden></p>
+        <div><button class="btn btn-gold" type="submit">Send booking request</button></div>
+        <p class="small">{{BOOKING_NOTE}} See our <a href="/privacy">Privacy Policy</a>.</p>
+      </form>
+
+      <div class="booked" id="booked" tabindex="-1" hidden>
+        <h2>Request received</h2>
+        <p>Your booking ID is <strong id="b-id"></strong>. Please save it.</p>
+        <p>Your date is not final yet. We will message you on WhatsApp to confirm the date and price.</p>
+        <div class="booked-actions"><a class="btn btn-maroon" id="b-wa" target="_blank" rel="noopener">{{ICON_WA}} Message us</a></div>
+      </div>
+    </div>
+
+    <div>
+      <h2>What happens next</h2>
+      <ol class="next">
+        <li>We check your date and message you on WhatsApp.</li>
+        <li>We agree on the service, price and travel charge.</li>
+        <li>We come to your place. A standard shoot takes about 20 to 30 minutes.</li>
+        <li>You see the edited reel before it goes live.</li>
+      </ol>
+      {{PAYMENT}}
+    </div>
+  </div>
+</section>

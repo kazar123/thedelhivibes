@@ -388,3 +388,17 @@ p { margin: 0 0 1em; }
 .place p { margin: 0 0 8px; font-size: 1rem; }
 .place .place-meta { font-size: .9rem; color: var(--muted); margin: 0 0 2px; }
 .place:target { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+
+.trap { position: absolute; left: -9999px; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 1rem; }
+.check input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; accent-color: var(--maroon-700); }
+.form a, .form-error a { color: var(--maroon-700); }
+.form-error { margin: 0; padding: 14px 16px; border-radius: 10px; border: 1px solid #C0392B; background: #FDECEA; }
+.booked { background: #fff; border: 1px solid var(--gold); border-radius: var(--radius); padding: 28px 24px; outline: none; }
+.booked h2 { margin-top: 0; }
+[hidden] { display: none !important; }
+.next { padding-left: 1.2em; }
+.next li { margin-bottom: .7em; }
+
+.nav-book a { color: var(--gold); font-weight: 600; }
+@media (min-width: 960px) { .nav-book { display: none; } }
