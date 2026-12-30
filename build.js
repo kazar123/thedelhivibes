@@ -51,7 +51,7 @@ function header(active) {
 <header class="site-header">
   <div class="wrap header-row">
     <a class="logo" href="/" aria-label="The Delhi Vibes home">
-      <span class="logo-mark">TDV</span>
+      <img class="logo-mark" src="/images/logo-small.png" width="56" height="56" alt="">
       <span class="logo-text">The Delhi <span>Vibes</span></span>
     </a>
     <nav class="main-nav" id="main-nav" aria-label="Main"><ul>${links}</ul></nav>
@@ -67,7 +67,7 @@ const FOOTER = `<footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <a class="logo" href="/"><span class="logo-mark">TDV</span><span class="logo-text" style="color:var(--cream)">The Delhi <span>Vibes</span></span></a>
+        <a class="logo" href="/"><img class="logo-mark logo-mark-lg" src="/images/logo-small.png" width="84" height="84" alt="The Delhi Vibes logo"><span class="logo-text" style="color:var(--cream)">The Delhi <span>Vibes</span></span></a>
         <p style="margin-top:16px">Delhi's local promotion page and digital marketing partner.</p>
         <div class="socials">
           <a href="https://www.instagram.com/thedelhi_vibes/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
@@ -123,7 +123,8 @@ ${meta.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${SITE_URL}/images/og-cover.jpg">
 <meta name="theme-color" content="#4A1420">
-<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/images/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/images/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">

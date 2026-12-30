@@ -68,11 +68,8 @@ p { margin: 0 0 1em; }
 }
 .header-row { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.logo-mark {
-  width: 40px; height: 40px; border-radius: 50%;
-  border: 2px solid var(--gold); display: grid; place-items: center;
-  font-family: var(--head); font-weight: 700; color: var(--gold); font-size: .95rem;
-}
+.logo-mark { width: 56px; height: 56px; flex: none; }
+.logo-mark-lg { width: 84px; height: 84px; }
 .logo-text { font-family: var(--head); font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
 .logo-text span { color: var(--gold); }
 .nav-toggle {
