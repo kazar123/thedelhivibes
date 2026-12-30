@@ -1,0 +1,164 @@
+// Builds site/ from src/pages/*.html. Run: node build.js
+// Each page starts with a JSON comment: <!-- {"title": "...", "description": "...", "path": "/services", "nav": "services"} -->
+const fs = require('fs');
+const path = require('path');
+
+// Render apna URL khud deta hai. Apna domain lene ke baad Render mein SITE_URL environment variable set karein.
+const SITE_URL = (process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || 'https://www.example.com').replace(/\/+$/, '');
+const WA = 'https://wa.me/919303872507';
+const SRC = path.join(__dirname, 'src', 'pages');
+const OUT = path.join(__dirname, 'site');
+
+const NAV = [
+  ['home', '/', 'Home'],
+  ['services', '/services', 'Services'],
+  ['work', '/our-work', 'Our Work'],
+  ['explore', '/explore-delhi/', 'Explore Delhi'],
+  ['about', '/about', 'About'],
+  ['contact', '/contact', 'Contact'],
+];
+
+const ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.2-.7-2.7-1.1-4.4-3.8-4.6-4-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></svg>';
+
+const SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: 'The Delhi Vibes',
+  description: 'Delhi promotion page and digital marketing partner for cafes, restaurants, boutiques, salons and local businesses.',
+  url: SITE_URL + '/',
+  logo: SITE_URL + '/images/logo.png',
+  telephone: '+91-93038-72507',
+  email: 'thedelhivibes0@gmail.com',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Okhla Industrial Estate',
+    addressLocality: 'New Delhi',
+    addressRegion: 'Delhi',
+    addressCountry: 'IN',
+  },
+  areaServed: { '@type': 'City', name: 'Delhi' },
+  sameAs: [
+    'https://www.instagram.com/thedelhi_vibes/',
+    'https://www.facebook.com/profile.php?id=61571803951978',
+    'https://www.linkedin.com/company/thedelhivibes/',
+  ],
+};
+
+function header(active) {
+  const links = NAV.map(([key, href, label]) =>
+    `<li><a href="${href}"${key === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
+  return `<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="/" aria-label="The Delhi Vibes home">
+      <span class="logo-mark">TDV</span>
+      <span class="logo-text">The Delhi <span>Vibes</span></span>
+    </a>
+    <nav class="main-nav" id="main-nav" aria-label="Main"><ul>${links}</ul></nav>
+    <a class="btn btn-gold nav-cta" href="${WA}">WhatsApp Us</a>
+    <button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>`;
+}
+
+const FOOTER = `<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="/"><span class="logo-mark">TDV</span><span class="logo-text" style="color:var(--cream)">The Delhi <span>Vibes</span></span></a>
+        <p style="margin-top:16px">Delhi's local promotion page and digital marketing partner.</p>
+        <div class="socials">
+          <a href="https://www.instagram.com/thedelhi_vibes/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          <a href="https://www.facebook.com/profile.php?id=61571803951978" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V5h-3c-2.2 0-4 1.8-4 4v2H8v4h2v7h4v-7h3l1-4h-4V9.5c0-.3.2-.5.5-.5Z"/></svg></a>
+          <a href="https://www.linkedin.com/company/thedelhivibes/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v12H4zM6 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm4 6h4v1.7c.6-1 1.9-2 3.9-2 4 0 4.1 2.7 4.1 6.1V21h-4v-5.5c0-1.4 0-3.1-2-3.1s-2 1.4-2 3V21h-4Z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4>Pages</h4>
+        <ul><li><a href="/services">Services</a></li><li><a href="/our-work">Our Work</a></li><li><a href="/explore-delhi/">Explore Delhi</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li></ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul><li><a href="${WA}">+91 93038 72507</a></li><li><a href="mailto:thedelhivibes0@gmail.com">thedelhivibes0@gmail.com</a></li><li>Okhla Industrial Estate, New Delhi</li></ul>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <ul><li><a href="/terms">Terms &amp; Conditions</a></li><li><a href="/privacy">Privacy Policy</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© ${new Date().getFullYear()} The Delhi Vibes. All rights reserved.</span>
+      <span>We shoot at your location across Delhi.</span>
+    </div>
+  </div>
+</footer>
+<a class="wa-float" href="${WA}" aria-label="Chat on WhatsApp">${ICON_WA}</a>
+<script src="/js/main.js"></script>`;
+
+// /about -> /about/ : har page apne folder ki index.html hai, isliye link har static host par chalta hai.
+const slash = p => p.replace(/^(\/[^#?.]*[^\/#?.])(?=$|[#?])/, '$1/');
+
+function layout(meta, body) {
+  const url = SITE_URL + slash(meta.path);
+  const schema = meta.schema ? `<script type="application/ld+json">${JSON.stringify(SCHEMA)}</script>` : '';
+  const extraSchema = meta.article ? `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Article', headline: meta.h1 || meta.title,
+    description: meta.description, mainEntityOfPage: url,
+    publisher: { '@type': 'Organization', name: 'The Delhi Vibes' },
+  })}</script>` : '';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${meta.title}</title>
+<meta name="description" content="${meta.description}">
+${meta.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
+<meta property="og:type" content="${meta.article ? 'article' : 'website'}">
+<meta property="og:site_name" content="The Delhi Vibes">
+<meta property="og:title" content="${meta.title}">
+<meta property="og:description" content="${meta.description}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE_URL}/images/og-cover.jpg">
+<meta name="theme-color" content="#4A1420">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+${schema}${extraSchema}
+</head>
+<body>
+${header(meta.nav)}
+<main id="main">
+${body.replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
+</main>
+${FOOTER}
+</body>
+</html>
+`;
+}
+
+const urls = [];
+for (const file of fs.readdirSync(SRC, { recursive: true })) {
+  if (!file.endsWith('.html')) continue;
+  const raw = fs.readFileSync(path.join(SRC, file), 'utf8');
+  const m = raw.match(/^<!--\s*(\{[\s\S]*?\})\s*-->\s*/);
+  if (!m) throw new Error('Missing meta comment in ' + file);
+  const meta = JSON.parse(m[1]);
+  const isRoot = file === '404.html' || path.basename(file) === 'index.html';
+  const out = path.join(OUT, isRoot ? file : file.replace(/\.html$/, '/index.html'));
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  const html = layout(meta, raw.slice(m[0].length)).replace(/href="(\/[^"]*)"/g, (_, h) => `href="${slash(h)}"`);
+  fs.writeFileSync(out, html);
+  if (!meta.noindex) urls.push(slash(meta.path));
+}
+
+urls.sort();
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  urls.map(u => `  <url><loc>${SITE_URL}${u}</loc></url>`).join('\n') + `\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+console.log('Built ' + urls.length + ' pages into site/');

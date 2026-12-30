@@ -1,0 +1,9 @@
+.claude/
+design/
+PLAN.md
+*.pdf
+.env
+node_modules/
+site/**/*.html
+site/sitemap.xml
+site/robots.txt
