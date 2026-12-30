@@ -1,14 +1,28 @@
-<!-- {"title": "Explore Delhi | Heritage, Hidden Markets, Parks & Metro Guides | The Delhi Vibes", "description": "Simple guides to Delhi's heritage sites, hidden markets, green parks and places you can reach by metro. By The Delhi Vibes.", "path": "/explore-delhi/", "nav": "explore"} -->
+<!-- {"title": "Explore Delhi | Heritage, Hidden Markets, Parks & Metro Guides | The Delhi Vibes", "description": "Find where to shop, eat and go in Delhi. Guides to markets, street food, monuments, parks, museums and fun, with nearest metro stations.", "path": "/explore-delhi/", "nav": "explore"} -->
 <section class="page-hero">
   <div class="wrap">
     <span class="eyebrow">Explore Delhi</span>
     <h1>Guides to the Delhi we love</h1>
-    <p>Old stepwells, busy lanes, quiet gardens and easy metro day-outs. Simple guides for locals and visitors.</p>
+    <p>Where to shop, what to eat and which places to see, with the nearest metro. Simple guides for locals and visitors.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
+    <div class="finder">
+      <label for="place-search">What are you looking for in Delhi?</label>
+      <input id="place-search" type="search" placeholder="Try: jewellery, kebab, books, lake" autocomplete="off">
+      <p class="small" id="place-count" aria-live="polite"></p>
+      <ul id="place-results"></ul>
+    </div>
+    <script type="application/json" id="places">{{PLACES}}</script>
+
+    <h2 class="guide-h">Full guides</h2>
+    <div class="grid grid-3">
+{{GUIDES}}
+    </div>
+
+    <h2 class="guide-h">Short reads</h2>
     <div class="grid grid-3">
       <a class="article-card" href="/explore-delhi/agrasen-ki-baoli">
         <img class="article-img" src="/images/explore/agrasen-ki-baoli.webp" width="1080" height="675" loading="lazy" alt="Stone steps and arches of Agrasen ki Baoli, Delhi">

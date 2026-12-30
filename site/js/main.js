@@ -41,3 +41,20 @@ document.querySelectorAll('[data-reel]').forEach(a => a.addEventListener('click'
 document.getElementById('reel-close').addEventListener('click', () => box.close());
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 box.addEventListener('close', () => frame.replaceChildren());
+
+const search = document.getElementById('place-search');
+if (search) {
+  const places = JSON.parse(document.getElementById('places').textContent);
+  const list = document.getElementById('place-results');
+  const count = document.getElementById('place-count');
+  search.addEventListener('input', () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const found = words.length ? places.filter(p => { const t = p.slice(0, 4).join(' ').toLowerCase(); return words.every(w => t.includes(w)); }) : [];
+    count.textContent = !words.length ? '' : found.length ? found.length + (found.length === 1 ? ' place found' : ' places found') : 'Nothing found. Try another word.';
+    list.replaceChildren(...found.slice(0, 12).map(([name, metro, text, , href]) => {
+      const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('strong'), d = document.createElement('span'), m = document.createElement('small');
+      a.href = href; b.textContent = name; d.textContent = text; m.textContent = 'Metro: ' + metro;
+      a.append(b, d, m); li.append(a); return li;
+    }));
+  });
+}

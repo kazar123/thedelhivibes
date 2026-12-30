@@ -58,6 +58,43 @@ const reelCards = list => list.map(r => {
 </article>`;
 }).join('\n');
 
+// /about -> /about/ : har page apne folder ki index.html hai, isliye link har static host par chalta hai.
+const slash = p => p.replace(/^(\/[^#?.]*[^\/#?.])(?=$|[#?])/, '$1/');
+
+const GUIDES = require('./src/guides.js');
+const guidePath = g => '/explore-delhi/' + g.slug;
+const anchor = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const guideCards = list => list.map(g => `<a class="article-card" href="${guidePath(g)}">
+  <img class="article-img" src="/images/explore/${g.img}.webp" width="1080" height="675" loading="lazy" alt="${esc(g.alt)}">
+  <div class="article-body"><span class="tag">${g.tag}</span><h3>${esc(g.h1)}</h3><p>${esc(g.card)}</p></div>
+</a>`).join('\n');
+// Search box ke liye saari jagahein: [naam, metro, detail, guide, link]
+const PLACES = JSON.stringify(GUIDES.flatMap(g => g.sections.flatMap(([, places]) =>
+  places.map(p => [p[0], p[1], p[2], g.tag, slash(guidePath(g)) + '#' + anchor(p[0])])))).replace(/</g, '\\u003c');
+
+function guidePage(g) {
+  return `<section class="page-hero">
+  <div class="wrap">
+    <div class="crumbs"><a href="/explore-delhi/">Explore Delhi</a> / ${g.tag}</div>
+    <h1>${esc(g.h1)}</h1>
+    <p>${esc(g.intro)}</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <nav class="jump" aria-label="On this page">${g.sections.map(([t]) => `<a href="#${anchor(t)}">${esc(t)}</a>`).join('')}</nav>
+    ${g.sections.map(([t, places]) => `<h2 class="guide-h" id="${anchor(t)}">${esc(t)}</h2>
+    <div class="grid grid-3">${places.map(p => `<article class="place" id="${anchor(p[0])}"><h3>${esc(p[0])}</h3><p>${esc(p[2])}</p><p class="place-meta"><strong>Metro:</strong> ${esc(p[1])}</p>${p[3] ? `<p class="place-meta"><strong>Usually closed:</strong> ${p[3]}</p>` : ''}</article>`).join('\n')}</div>`).join('\n')}
+    <div class="prose">
+      <h2>Tips</h2>
+      <ul>${g.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <p class="updated">Timings, tickets and closing days can change. Please check before you go. Some places need a short auto ride from the metro. Places in this guide were picked with help from the <a href="https://delhitourism.gov.in/" target="_blank" rel="noopener">Delhi Tourism website</a>. We are not linked with Delhi Tourism.</p>
+      <div class="note-box"><p><strong>Run a cafe, shop or venue in Delhi?</strong> Let us feature it on The Delhi Vibes. <a href="{{WA}}">WhatsApp us</a>.</p></div>
+    </div>
+  </div>
+</section>`;
+}
+
 function header(active) {
   const links = NAV.map(([key, href, label]) =>
     `<li><a href="${href}"${key === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
@@ -116,8 +153,6 @@ const FOOTER = `<footer class="site-footer">
 </dialog>
 <script src="/js/main.js"></script>`;
 
-// /about -> /about/ : har page apne folder ki index.html hai, isliye link har static host par chalta hai.
-const slash = p => p.replace(/^(\/[^#?.]*[^\/#?.])(?=$|[#?])/, '$1/');
 
 function layout(meta, body) {
   const url = SITE_URL + slash(meta.path);
@@ -153,7 +188,7 @@ ${schema}${extraSchema}
 <body>
 ${header(meta.nav)}
 <main id="main">
-${body.replace('{{REELS_HOME}}', () => reelCards(REELS.filter(r => r.home))).replace('{{REELS_ALL}}', () => reelCards(REELS)).replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
+${body.replace('{{REELS_HOME}}', () => reelCards(REELS.filter(r => r.home))).replace('{{REELS_ALL}}', () => reelCards(REELS)).replace('{{GUIDES}}', () => guideCards(GUIDES)).replace('{{PLACES}}', () => PLACES).replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
 </main>
 ${FOOTER}
 </body>
@@ -174,6 +209,14 @@ for (const file of fs.readdirSync(SRC, { recursive: true })) {
   const html = layout(meta, raw.slice(m[0].length)).replace(/href="(\/[^"]*)"/g, (_, h) => `href="${slash(h)}"`);
   fs.writeFileSync(out, html);
   if (!meta.noindex) urls.push(slash(meta.path));
+}
+
+for (const g of GUIDES) {
+  const meta = { ...g, path: guidePath(g), nav: 'explore', article: true };
+  const out = path.join(OUT, 'explore-delhi', g.slug, 'index.html');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, layout(meta, guidePage(g)).replace(/href="(\/[^"]*)"/g, (_, h) => `href="${slash(h)}"`));
+  urls.push(slash(meta.path));
 }
 
 urls.sort();
