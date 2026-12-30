@@ -72,18 +72,41 @@ const reelCards = list => list.map(r => {
 const slash = p => p.replace(/^(\/[^#?.]*[^\/#?.])(?=$|[#?])/, '$1/');
 
 const GUIDES = require('./src/guides.js');
+const DETAILS = require('./src/details.js');
+// Har photo ka source aur licence: { naam: { by, lic, licUrl, page, sample } }. sample = sirf dish ki photo, us dukaan ki nahi.
+const PHOTOS = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'photos.json'), 'utf8'));
 const guidePath = g => '/explore-delhi/' + g.slug;
 const anchor = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const guideCards = list => list.map(g => `<a class="article-card" href="${guidePath(g)}">
-  <img class="article-img" src="/images/explore/${g.img}.webp" width="1080" height="675" loading="lazy" alt="${esc(g.alt)}">
-  <div class="article-body"><span class="tag">${g.tag}</span><h3>${esc(g.h1)}</h3><p>${esc(g.card)}</p></div>
-</a>`).join('\n');
-// Search box ke liye saari jagahein: [naam, metro, detail, guide, link]
+// Photo wale cards pehle. Festivals saal ke kram mein hi rehte hain.
+GUIDES.filter(g => g.tag !== 'Festivals').forEach(g => g.sections.forEach(s => s[1].sort((a, b) => !!PHOTOS[b[0]] - !!PHOTOS[a[0]])));
+const placeCount = new Set(GUIDES.flatMap(g => g.sections.flatMap(s => s[1].map(p => p[0])))).size;
+const attr = t => esc(t).replace(/"/g, '&quot;');
+const CREDITS = Object.entries(PHOTOS).filter(([, p]) => p.lic !== 'Pexels License').map(([n, p]) => `<li>${esc(n)}: <a href="${p.page}" target="_blank" rel="noopener">${esc(p.by)}</a>, ${p.licUrl ? `<a href="${p.licUrl}" target="_blank" rel="noopener">${esc(p.lic)}</a>` : esc(p.lic)}</li>`).join('');
+const guideTiles = GUIDES.map(g => `<a class="tile" href="${guidePath(g)}"><img src="/images/explore/${g.img}.webp" width="1080" height="675" loading="lazy" alt=""><span class="tile-text"><strong>${g.tag}</strong><small>${g.sections.reduce((n, s) => n + s[1].length, 0)} ${g.tag === 'Festivals' ? 'events' : 'places'}</small></span></a>`).join('\n');
+// Explore page ke liye saari jagahein: [naam, metro, detail, guide, link, photo hai ya nahi]
 const PLACES = JSON.stringify(GUIDES.flatMap(g => g.sections.flatMap(([, places]) =>
-  places.map(p => [p[0], p[1], p[2], g.tag, slash(guidePath(g)) + '#' + anchor(p[0])])))).replace(/</g, '\\u003c');
+  places.map(p => [p[0], p[1], p[2], g.tag, slash(guidePath(g)) + '#' + anchor(p[0]), PHOTOS[p[0]] ? 1 : 0])))).replace(/</g, '\\u003c');
+
+function photo(name) {
+  const p = PHOTOS[name];
+  if (!p) return '<div class="place-img motif" aria-hidden="true"></div>';
+  const lic = p.licUrl ? `<a href="${p.licUrl}" target="_blank" rel="noopener">${esc(p.lic)}</a>` : esc(p.lic);
+  return `<img class="place-img" src="/images/places/${anchor(name)}.webp" width="640" height="440" loading="lazy" alt="${attr(p.alt || name + (/Delhi/.test(name) ? '' : ', Delhi'))}">
+  <p class="credit">${p.sample ? 'Sample photo, not this exact place. ' : ''}Photo: <a href="${p.page}" target="_blank" rel="noopener">${esc(p.by || 'Source')}</a>, ${lic}</p>`;
+}
+function placeCard(p) {
+  const [name, metro, text, closed] = p, [more, best] = DETAILS[name] || ['', ''];
+  const spot = metro.includes('(');
+  return `<article class="place" id="${anchor(name)}">${photo(name)}
+  <div class="place-body"><h3>${esc(name)}</h3><p class="place-lead">${esc(text)}</p><p>${esc(more)}</p>
+  <dl><div><dt>${spot ? 'Metro' : 'Where'}</dt><dd>${esc(metro)}</dd></div>${best ? `<div><dt>Good for</dt><dd>${esc(best)}</dd></div>` : ''}${closed ? `<div><dt>Usually closed</dt><dd>${closed}</dd></div>` : ''}</dl>
+  ${spot && g_maps(name) || ''}</div></article>`;
+}
+const EVENTS = new Set(GUIDES.filter(g => g.tag === 'Festivals').flatMap(g => g.sections.flatMap(s => s[1].map(p => p[0]))));
+const g_maps = name => EVENTS.has(name) ? '' : `<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(name + ' Delhi')}" target="_blank" rel="noopener">Open in Google Maps</a>`;
 
 function guidePage(g) {
-  return `<section class="page-hero">
+  return `<section class="page-hero photo-hero" style="--bg:url(/images/explore/${g.img}.webp)">
   <div class="wrap">
     <div class="crumbs"><a href="/explore-delhi/">Explore Delhi</a> / ${g.tag}</div>
     <h1>${esc(g.h1)}</h1>
@@ -94,12 +117,14 @@ function guidePage(g) {
   <div class="wrap">
     <nav class="jump" aria-label="On this page">${g.sections.map(([t]) => `<a href="#${anchor(t)}">${esc(t)}</a>`).join('')}</nav>
     ${g.sections.map(([t, places]) => `<h2 class="guide-h" id="${anchor(t)}">${esc(t)}</h2>
-    <div class="grid grid-3">${places.map(p => `<article class="place" id="${anchor(p[0])}"><h3>${esc(p[0])}</h3><p>${esc(p[2])}</p><p class="place-meta"><strong>Metro:</strong> ${esc(p[1])}</p>${p[3] ? `<p class="place-meta"><strong>Usually closed:</strong> ${p[3]}</p>` : ''}</article>`).join('\n')}</div>`).join('\n')}
+    <div class="grid grid-3">${places.map(placeCard).join('\n')}</div>`).join('\n')}
     <div class="prose">
       <h2>Tips</h2>
       <ul>${g.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <p class="updated">Timings, tickets and closing days can change. Please check before you go. Some places need a short auto ride from the metro. Places in this guide were picked with help from the <a href="https://delhitourism.gov.in/" target="_blank" rel="noopener">Delhi Tourism website</a>. We are not linked with Delhi Tourism.</p>
-      <div class="note-box"><p><strong>Run a cafe, shop or venue in Delhi?</strong> Let us feature it on The Delhi Vibes. <a href="{{WA}}">WhatsApp us</a>.</p></div>
+      <p class="updated">Timings, tickets and closing days can change. Please check before you go. Some places need a short auto ride from the metro. Photos are free-licence pictures from the people named under them. We resized and cropped them, and they stay under the same licence. Many places in this guide were picked with help from the <a href="https://delhitourism.gov.in/" target="_blank" rel="noopener">Delhi Tourism website</a>. We are not linked with Delhi Tourism.</p>
+      <h2>More guides</h2>
+      <div class="jump">${GUIDES.filter(x => x !== g).map(x => `<a href="${guidePath(x)}">${x.tag}</a>`).join('')}</div>
+      <div class="note-box" style="margin-top:32px"><p><strong>Run a cafe, shop or venue in Delhi?</strong> Let us feature it on The Delhi Vibes. <a href="{{WA}}">WhatsApp us</a>.</p></div>
     </div>
   </div>
 </section>`;
@@ -146,7 +171,7 @@ const FOOTER = `<footer class="site-footer">
       </div>
       <div>
         <h4>Legal</h4>
-        <ul><li><a href="/terms">Terms &amp; Conditions</a></li><li><a href="/privacy">Privacy Policy</a></li></ul>
+        <ul><li><a href="/terms">Terms &amp; Conditions</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/photo-credits">Photo Credits</a></li></ul>
       </div>
     </div>
     <div class="footer-bottom">
@@ -198,7 +223,7 @@ ${schema}${extraSchema}
 <body>
 ${header(meta.nav)}
 <main id="main">
-${body.replace('{{REELS_HOME}}', () => reelCards(REELS.filter(r => r.home))).replace('{{REELS_ALL}}', () => reelCards(REELS)).replace('{{BOOKING_URL}}', CONFIG.bookingUrl).replace('{{BOOKING_NOTE}}', BOOKING_NOTE).replace('{{ADMIN}}', () => ADMIN).replace('{{PAYMENT}}', () => PAYMENT).replace('{{GUIDES}}', () => guideCards(GUIDES)).replace('{{PLACES}}', () => PLACES).replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
+${body.replace('{{REELS_HOME}}', () => reelCards(REELS.filter(r => r.home))).replace('{{REELS_ALL}}', () => reelCards(REELS)).replace('{{BOOKING_URL}}', CONFIG.bookingUrl).replace('{{BOOKING_NOTE}}', BOOKING_NOTE).replace('{{ADMIN}}', () => ADMIN).replace('{{PAYMENT}}', () => PAYMENT).replace('{{TILES}}', () => guideTiles).replace('{{CREDITS}}', () => CREDITS).replace(/\{\{PLACE_COUNT\}\}/g, placeCount).replace('{{PLACES}}', () => PLACES).replace(/\{\{WA\}\}/g, WA).replace(/\{\{ICON_WA\}\}/g, ICON_WA)}
 </main>
 ${FOOTER}
 </body>

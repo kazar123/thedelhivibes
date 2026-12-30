@@ -1,8 +1,13 @@
 <!-- {"title":"The Delhi Vibes | Delhi Promotion Page & Reel Shoot for Local Brands","description":"The Delhi Vibes is a Delhi promotion page and digital marketing partner. We shoot reels at your cafe, restaurant or store, edit them and share them with our Delhi audience.","path":"/","nav":"home","schema":true} -->
 <section class="hero">
-    <div class="hero-media" style="--hero-img:url(/images/hero.webp)">
-    </div>
     <div class="wrap hero-inner">
+      <div class="collage">
+        <img src="/images/hero/india-gate.webp" width="800" height="900" fetchpriority="high" alt="India Gate, New Delhi">
+        <img src="/images/hero/qutub-minar.webp" width="600" height="450" alt="Qutub Minar, Delhi">
+        <img src="/images/hero/old-delhi.webp" width="600" height="450" alt="Busy market street in Old Delhi">
+        <img src="/images/hero/jalebi.webp" width="600" height="450" alt="Fresh jalebis being fried in Delhi">
+      </div>
+      <div class="hero-text">
       <span class="eyebrow">Delhi's local promotion page</span>
       <h1>Let Delhi discover <em>your</em> place.</h1>
       <p class="hero-sub">We come to your cafe, restaurant or store, shoot a reel, edit it and share it with people who love exploring Delhi.</p>
@@ -17,6 +22,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
         Based in Okhla, New Delhi. We shoot at your location.
       </p>
+      </div>
     </div>
   </section>
 
@@ -120,23 +126,13 @@
     <div class="wrap">
       <div class="section-head">
         <span class="eyebrow">Explore Delhi</span>
-        <h2>Stories from the city</h2>
-        <p>Guides to Delhi's heritage, hidden markets, parks and places near the metro.</p>
+        <h2>See all of Delhi</h2>
+        <p>Markets, food, monuments, temples, parks and festivals with photos and the nearest metro.</p>
       </div>
-      <div class="grid grid-3">
-        <a class="article-card" href="/explore-delhi/agrasen-ki-baoli">
-          <img class="article-img" src="/images/explore/agrasen-ki-baoli.webp" width="1080" height="675" loading="lazy" alt="Stone steps and arches of Agrasen ki Baoli, Delhi">
-          <div class="article-body"><span class="tag">Heritage</span><h3>Agrasen ki Baoli: an old stepwell in the middle of Connaught Place</h3><p>A quiet piece of history a short walk from CP.</p></div>
-        </a>
-        <a class="article-card" href="/explore-delhi/hidden-markets-south-delhi">
-          <img class="article-img" src="/images/explore/south-delhi-market.webp" width="1080" height="675" loading="lazy" alt="Street vendor in Mehrauli, South Delhi">
-          <div class="article-body"><span class="tag">Hidden Markets</span><h3>3 small markets in South Delhi worth a slow walk</h3><p>Shahpur Jat, Mehar Chand Market and Champa Gali.</p></div>
-        </a>
-        <a class="article-card" href="/explore-delhi/yellow-line-day-out">
-          <img class="article-img" src="/images/explore/yellow-line.webp" width="1080" height="675" loading="lazy" alt="Delhi Metro train arriving at a station">
-          <div class="article-body"><span class="tag">Metro-wise</span><h3>A day out on the Yellow Line: 5 stops, 5 sides of Delhi</h3><p>From Chandni Chowk to Qutub Minar by metro.</p></div>
-        </a>
+      <div class="tiles">
+{{TILES}}
       </div>
+      <div class="section-foot"><a class="link-arrow" href="/explore-delhi/#all">See all {{PLACE_COUNT}} places →</a></div>
     </div>
   </section>
 

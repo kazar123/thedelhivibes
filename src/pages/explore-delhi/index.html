@@ -1,26 +1,32 @@
-<!-- {"title": "Explore Delhi | Heritage, Hidden Markets, Parks & Metro Guides | The Delhi Vibes", "description": "Find where to shop, eat and go in Delhi. Guides to markets, street food, monuments, parks, museums and fun, with nearest metro stations.", "path": "/explore-delhi/", "nav": "explore"} -->
-<section class="page-hero">
+<!-- {"title": "Explore Delhi | Heritage, Hidden Markets, Parks & Metro Guides | The Delhi Vibes", "description": "Markets, street food, monuments, temples, parks, museums and festivals of Delhi with photos, full details, nearest metro and map links.", "path": "/explore-delhi/", "nav": "explore"} -->
+<section class="page-hero photo-hero" style="--bg:url(/images/explore/delhi-monuments.webp)">
   <div class="wrap">
     <span class="eyebrow">Explore Delhi</span>
-    <h1>Guides to the Delhi we love</h1>
-    <p>Where to shop, what to eat and which places to see, with the nearest metro. Simple guides for locals and visitors.</p>
+    <h1>All of Delhi, in one place</h1>
+    <p>{{PLACE_COUNT}} places, dishes and festivals with photos, details, nearest metro and map links.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
+    <h2 class="guide-h" style="margin-top:0">Pick what you love</h2>
+    <div class="tiles">
+{{TILES}}
+    </div>
+
+    <h2 class="guide-h" id="all">Find any place</h2>
     <div class="finder">
       <label for="place-search">What are you looking for in Delhi?</label>
-      <input id="place-search" type="search" placeholder="Try: jewellery, kebab, books, lake" autocomplete="off">
+      <div class="finder-row">
+        <input id="place-search" type="search" placeholder="Try: jewellery, kebab, books, lake" autocomplete="off">
+        <select id="place-line" aria-label="Metro line"><option value="">Any metro line</option><option>Yellow</option><option>Blue</option><option>Violet</option><option>Pink</option><option>Magenta</option><option>Red</option></select>
+      </div>
+      <div class="place-tabs" id="place-tabs"></div>
       <p class="small" id="place-count" aria-live="polite"></p>
-      <ul id="place-results"></ul>
     </div>
+    <div class="grid finds" id="place-results"></div>
+    <p class="center"><button class="btn btn-maroon" type="button" id="place-more" hidden>Show more</button></p>
     <script type="application/json" id="places">{{PLACES}}</script>
-
-    <h2 class="guide-h">Full guides</h2>
-    <div class="grid grid-3">
-{{GUIDES}}
-    </div>
 
     <h2 class="guide-h">Short reads</h2>
     <div class="grid grid-3">

@@ -44,19 +44,48 @@ box.addEventListener('close', () => frame.replaceChildren());
 
 const search = document.getElementById('place-search');
 if (search) {
-  const places = JSON.parse(document.getElementById('places').textContent);
-  const list = document.getElementById('place-results');
-  const count = document.getElementById('place-count');
-  search.addEventListener('input', () => {
+  // Photo wali jagahein pehle, aur har guide se baari-baari ek.
+  const all = JSON.parse(document.getElementById('places').textContent), turn = {};
+  const places = all.map(p => [p, turn[p[3] + p[5]] = (turn[p[3] + p[5]] || 0) + 1]).sort((a, b) => b[0][5] - a[0][5] || a[1] - b[1]).map(x => x[0]);
+  const list = document.getElementById('place-results'), count = document.getElementById('place-count');
+  const line = document.getElementById('place-line'), more = document.getElementById('place-more'), tabs = document.getElementById('place-tabs');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  let tag = 'All', shown = 12;
+  const card = ([name, metro, text, kind, href, hasPhoto]) => {
+    const a = el('a', 'find'), body = el('div', 'find-body');
+    a.href = href;
+    if (hasPhoto) {
+      const img = el('img');
+      img.loading = 'lazy'; img.width = 640; img.height = 440; img.alt = '';
+      img.src = '/images/places/' + href.split('#')[1] + '.webp';
+      a.append(img);
+    } else a.append(el('div', 'find-blank motif'));
+    body.append(el('span', 'tag', kind), el('strong', '', name), el('span', 'find-text', text), el('small', '', (metro.includes('(') ? 'Metro: ' : '') + metro));
+    a.append(body);
+    return a;
+  };
+  const draw = () => {
     const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = words.length ? places.filter(p => { const t = p.slice(0, 4).join(' ').toLowerCase(); return words.every(w => t.includes(w)); }) : [];
-    count.textContent = !words.length ? '' : found.length ? found.length + (found.length === 1 ? ' place found' : ' places found') : 'Nothing found. Try another word.';
-    list.replaceChildren(...found.slice(0, 12).map(([name, metro, text, , href]) => {
-      const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('strong'), d = document.createElement('span'), m = document.createElement('small');
-      a.href = href; b.textContent = name; d.textContent = text; m.textContent = 'Metro: ' + metro;
-      a.append(b, d, m); li.append(a); return li;
-    }));
+    const found = places.filter(p => {
+      const t = p.slice(0, 4).join(' ').toLowerCase();
+      return (tag === 'All' || p[3] === tag) && (!line.value || p[1].includes(line.value)) && words.every(w => t.includes(w));
+    });
+    count.textContent = found.length ? found.length + (found.length === 1 ? ' result' : ' results') : 'Nothing found. Try another word.';
+    list.replaceChildren(...found.slice(0, shown).map(card));
+    more.hidden = found.length <= shown;
+  };
+  const reset = () => { shown = 12; draw(); };
+  ['All', ...new Set(places.map(p => p[3]))].forEach(t => {
+    const b = el('button', '', t);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', t === tag);
+    b.addEventListener('click', () => { tag = t; [...tabs.children].forEach(x => x.setAttribute('aria-pressed', x === b)); reset(); });
+    tabs.append(b);
   });
+  search.addEventListener('input', reset);
+  line.addEventListener('change', reset);
+  more.addEventListener('click', () => { const at = shown; shown += 12; draw(); list.children[at].focus({ preventScroll: true }); });
+  draw();
 }
 
 const booking = document.getElementById('booking');
