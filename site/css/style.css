@@ -345,7 +345,7 @@ p { margin: 0 0 1em; }
 [id] { scroll-margin-top: 90px; }
 
 .work-item { color: inherit; }
-.reel-img { position: relative; display: block; border-radius: 12px; overflow: hidden; aspect-ratio: 9/16; }
+.work-item > .reel-img { position: relative; display: block; border-radius: 12px; overflow: hidden; aspect-ratio: 9/16; }
 .reel-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
 .work-item:hover .reel-img img { transform: scale(1.04); }
 .reel-img .play { position: absolute; left: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; background: rgba(42,20,24,.75); color: var(--gold); display: grid; place-items: center; }
@@ -356,3 +356,15 @@ p { margin: 0 0 1em; }
 .article-img { width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; }
 .prose .article-img { border-radius: 12px; margin: 0 0 24px; }
 .motif { background: radial-gradient(circle at 22px 44px, transparent 20px, var(--gold) 21px, var(--gold) 23px, transparent 24px) 0 0/44px 44px, var(--maroon-700); }
+
+.ig-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; color: var(--gold); text-decoration: none; margin-bottom: 12px; }
+.ig-link svg { width: 20px; height: 20px; }
+.work-item .cap { margin-bottom: 0; }
+.reel-box { --w: min(400px, 92vw, calc((100dvh - 200px) / 1.25)); width: var(--w); padding: 0; border: 1px solid var(--gold); border-radius: 16px; background: var(--maroon-900); color: var(--cream); overflow: hidden; }
+.reel-box::backdrop { background: rgba(20,8,10,.85); }
+.reel-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 16px; font-family: var(--head); }
+.reel-top button { width: 48px; height: 48px; border: 0; background: none; color: inherit; font-size: 2rem; line-height: 1; cursor: pointer; }
+.reel-frame { height: calc(var(--w) * 1.25 + 54px); overflow: hidden; background: #000; }
+.reel-frame iframe { display: block; width: 100%; height: calc(var(--w) * 1.25 + 260px); border: 0; }
+.reel-actions { display: flex; gap: 8px; padding: 12px; }
+.reel-actions .btn { flex: 1; min-height: 48px; padding: 0 8px; font-size: .9rem; white-space: nowrap; }

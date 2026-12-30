@@ -1,7 +1,7 @@
 [
  {"id":"DLPo74YvfJy","img":"gumbad-cafe","cat":"cafes","name":"Gumbad Café","place":"Old Delhi","text":"Chai with a view of Jama Masjid's domes.","home":true},
  {"id":"DLHzpdfy4WZ","img":"burj-cafe","cat":"cafes","name":"Burj Cafe","place":"Old Delhi","text":"Rooftop coffee, Mughlai food and a Jama Masjid view.","home":true},
- {"id":"DbaTQXDN9kb","img":"breath-cafe","cat":"cafes","name":"Breath Café","place":"Punjabi Bagh","text":"A little piece of Bali in Delhi.","home":true},
+ {"id":"DbaTQXDN9kb","img":"breath-cafe","cat":"cafes","name":"Breath Café","place":"Punjabi Bagh","text":"A little piece of Bali in Delhi.","home":true,"igOnly":true},
  {"id":"DQv_arCAnHa","img":"araya-couture-studio","cat":"fashion","name":"Araya Couture Studio","place":"Delhi","text":"Bridal lehengas, gowns and ethnic wear.","home":true},
  {"id":"DLKW8DyNtPU","img":"markaz-cafe","cat":"cafes","name":"Markaz Cafe & Lounge","place":"Delhi","text":"Rich interiors and quiet corners in the city.","home":false},
  {"id":"DNQRuU0vF9m","img":"cafe-stela","cat":"cafes","name":"Cafe Stela","place":"Janakpuri","text":"Coffee, mocktails and a warm glow.","home":false},
@@ -9,8 +9,8 @@
  {"id":"DL9-uQ-STCc","img":"the-sunroom","cat":"cafes","name":"The Sunroom","place":"Delhi","text":"Sunlight, plants and calm interiors.","home":false},
  {"id":"DQzBR4ZDJm0","img":"shehnaai-the-boutique","cat":"fashion","name":"Shehnaai The Boutique","place":"Delhi","text":"Bridal and ethnic wear where tradition meets trend.","home":false},
  {"id":"DLSJoohh2x2","img":"aashi-collection","cat":"fashion","name":"Aashi Collection","place":"Online","text":"Customised bridal handbags and modest fashion.","home":false},
- {"id":"DfPSOy6BOnj","img":"sarojini-market","cat":"delhi","name":"Sarojini Nagar Market","place":"South Delhi","text":"A walk through Delhi's favourite street market.","home":false},
- {"id":"DcOhDIahqCM","img":"garden-of-five-senses","cat":"delhi","name":"Garden of Five Senses","place":"Said-ul-Ajaib","text":"A peaceful evening spot in South Delhi.","home":false},
  {"id":"DKUleySqbnr","img":"bhagirath-palace-lights","cat":"delhi","name":"Bhagirath Palace","place":"Chandni Chowk","text":"The city's glowing lane of lights.","home":false},
- {"id":"Dd6Vrbpx7vE","img":"yellow-line-hidden-spots","cat":"delhi","name":"Yellow Line Hidden Spots","place":"By metro","text":"Places to explore for under ₹50.","home":false}
+ {"id":"DJMNRmJixug","img":"agrasen-ki-baoli","cat":"delhi","name":"Agrasen ki Baoli","place":"Near Connaught Place","text":"A historic stepwell in the middle of the city.","home":false},
+ {"id":"DJRXB0Dv95-","img":"lodhi-garden","cat":"delhi","name":"Lodhi Garden","place":"Lodhi Road","text":"Old tombs and green lawns.","home":false},
+ {"id":"DRUZPqqAmix","img":"delhi-metro-sunset","cat":"delhi","name":"Delhi Metro","place":"Delhi","text":"The city rolling by in golden light.","home":false}
 ]

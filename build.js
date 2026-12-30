@@ -47,10 +47,16 @@ const SCHEMA = {
 const REELS = JSON.parse(fs.readFileSync(path.join(__dirname, 'src', 'reels.json'), 'utf8'));
 const PLAY = '<span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
 const esc = t => t.replace(/&/g, '&amp;');
-const reelCards = list => list.map(r => `<a class="work-item" data-cat="${r.cat}" href="https://www.instagram.com/reel/${r.id}/" target="_blank" rel="noopener">
-  <span class="reel-img"><img src="/images/work/${r.img}.webp" width="540" height="960" loading="lazy" alt="${esc(r.name)}, ${esc(r.place)}: reel cover">${PLAY}</span>
-  <span class="cap"><strong>${esc(r.name)}</strong><small>${esc(r.place)}</small>${esc(r.text)}</span>
-</a>`).join('\n');
+const ICON_IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+// igOnly: licensed music wali reels ko Instagram website ke andar chalne nahi deta
+const reelCards = list => list.map(r => {
+  const url = `https://www.instagram.com/reel/${r.id}/`;
+  return `<article class="work-item" data-cat="${r.cat}">
+  <a class="reel-img" href="${url}" target="_blank" rel="noopener"${r.igOnly ? '' : ` data-reel="${r.id}" data-name="${esc(r.name)}"`} aria-label="${r.igOnly ? 'Watch on Instagram' : 'Play reel'}: ${esc(r.name)}"><img src="/images/work/${r.img}.webp" width="540" height="960" loading="lazy" alt="${esc(r.name)}, ${esc(r.place)}: reel cover">${r.igOnly ? `<span class="play">${ICON_IG}</span>` : PLAY}</a>
+  <div class="cap"><strong>${esc(r.name)}</strong><small>${esc(r.place)}</small>${esc(r.text)}</div>
+  <a class="ig-link" href="${url}" target="_blank" rel="noopener">${ICON_IG} View on Instagram</a>
+</article>`;
+}).join('\n');
 
 function header(active) {
   const links = NAV.map(([key, href, label]) =>
@@ -103,6 +109,11 @@ const FOOTER = `<footer class="site-footer">
   </div>
 </footer>
 <a class="wa-float" href="${WA}" aria-label="Chat on WhatsApp">${ICON_WA}</a>
+<dialog class="reel-box" id="reel-box" aria-label="Reel player">
+  <div class="reel-top"><strong id="reel-name"></strong><button type="button" id="reel-close" aria-label="Close">&times;</button></div>
+  <div class="reel-frame" id="reel-frame"></div>
+  <div class="reel-actions"><a class="btn btn-outline-light" id="reel-ig" target="_blank" rel="noopener">${ICON_IG} Instagram</a><a class="btn btn-gold" href="${WA}">${ICON_WA} Book a shoot</a></div>
+</dialog>
 <script src="/js/main.js"></script>`;
 
 // /about -> /about/ : har page apne folder ki index.html hai, isliye link har static host par chalta hai.
